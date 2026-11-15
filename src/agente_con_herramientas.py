@@ -10,22 +10,28 @@ from langchain_core.prompts import (
     MessagesPlaceholder,
 )
 
+load_dotenv()
+
 modelo = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 
 
+# Tool/Herramienta es una función común de Python. Descripción en lenguaje natural será lo que el modelo lea (prompt) para decidir si elige o no esa herramienta
 @tool
 def buscar_en_documentacion(consulta: str) -> str:
     """
-    Busca información relevante de la documentacion interna del producto.
-    Usar cuando la pregunta es sobre como funciona algo del sistema.
+    Busca información relevante de la documentación interna del producto.
+    Usar cuando la pregunta es sobre cómo funciona algo del sistema.
     """
     documentacion = {
         "reintentos": "El cliente reintenta hasta 3 veces ante un TimeoutError, con espera creciente",
-        "costos": "El costo se calcula a partir de totalTokenCount, segun la tarifa vigente",
+        "costos": "El costo se calcula a patir de totalTokenCount, según la tarifa vigente.",
     }
+
     for clave, texto in documentacion.items():
         if clave in consulta.lower():
             return texto
+
+    return "No se encontró información sobre esa consulta en la documentación."
 
 
 @tool
@@ -50,8 +56,11 @@ prompt_agente = ChatPromptTemplate.from_messages(
     [
         (
             "system",
-            "Eres un asistente que responde preguntas usando las herramintas disponibles cuando las necesites.",
+            "Eres un asistente que responde preguntas usando las herramientas disponibles cuando las necesites.",
         ),
+        # (
+        #     "system", "Eres un asistente que responde preguntas solamente usando las herramientas disponibles cuando las necesites. No inventes información que no tengas."
+        # ),
         ("human", "{entrada}"),
         MessagesPlaceholder(
             "agent_scratchpad"
@@ -69,6 +78,6 @@ ejecutor_agente = AgentExecutor(
     verbose=True,  # Imprime los pasos que va siguiendo
 )
 
-resultado = ejecutor_agente.invoke({"entrada": "¿Cuánto es 340+215?"})
+resultado = ejecutor_agente.invoke({"entrada": "¿Qué es LangChain?"})
 
-print("Respuesta Final:", resultado["output"])
+print("Respuesta Final:", resultado["output"][0]["text"])
