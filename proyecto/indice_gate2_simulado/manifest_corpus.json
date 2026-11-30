@@ -1,0 +1,22 @@
+{
+  "embedding": "simulado:fake-768",
+  "archivos": {
+    "ipcc_ar6_wg1_rrp_2021.md": {
+      "hash": "02879875f839a3a8a3fbee0e873f9a96db534e4277dcff24d3e6898f00aba1c5",
+      "chunks": 137
+    },
+    "omm_el_nino_la_nina_tema_2026-09-04.md": {
+      "hash": "5a8e05743f2b6ce0ea52a3dac06dc10fc85fe360e0ae7938b437d20e61af44fc",
+      "chunks": 15
+    },
+    "omm_el_nino_muy_fuerte_2026-09-03.md": {
+      "hash": "ed6044e8b2f1f2ab9307360a461d902c53f9e296a89cd0f438bc6ee5794c05bc",
+      "chunks": 7
+    },
+    "omm_intensificacion_el_nino_2026-07-31.md": {
+      "hash": "e69e3ab9b83da3bcbfeeda4008a35a0ae10f3133adc21d4c55e0bb64bd336ee8",
+      "chunks": 12
+    }
+  },
+  "parciales": {}
+}

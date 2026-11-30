@@ -1,0 +1,133 @@
+{
+  "resumen": {
+    "k": 4,
+    "simulado": false,
+    "precision_media": 0.3541666666666667,
+    "exhaustividad_fuentes_media": 1.0,
+    "acierto_medio": 1.0,
+    "acierto_1_medio": 0.9166666666666666,
+    "mrr_medio": 0.9444444444444445
+  },
+  "preguntas": [
+    {
+      "id": "q01",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q02",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q03",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q04",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q05",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q06",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q07",
+      "k_recuperados": 4,
+      "relevantes": 3,
+      "precision": 0.75,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q08",
+      "k_recuperados": 4,
+      "relevantes": 2,
+      "precision": 0.5,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q09",
+      "k_recuperados": 4,
+      "relevantes": 2,
+      "precision": 0.5,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q10",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 0.0,
+      "mrr": 0.3333333333333333
+    },
+    {
+      "id": "q11",
+      "k_recuperados": 4,
+      "relevantes": 2,
+      "precision": 0.5,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "q12",
+      "k_recuperados": 4,
+      "relevantes": 1,
+      "precision": 0.25,
+      "exhaustividad_fuentes": 1.0,
+      "acierto": 1.0,
+      "acierto_1": 1.0,
+      "mrr": 1.0
+    }
+  ]
+}

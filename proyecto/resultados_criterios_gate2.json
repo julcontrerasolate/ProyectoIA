@@ -1,0 +1,27 @@
+{
+  "fecha": "2026-11-30T20:24:11+00:00",
+  "modo_real": true,
+  "cumple": true,
+  "criterios": [
+    {
+      "criterio": "1. El pipeline corre de punta a punta",
+      "ok": true,
+      "detalle": "corrio de punta a punta: consulta, recuperacion y generacion"
+    },
+    {
+      "criterio": "2. Cada respuesta cita su fuente",
+      "ok": true,
+      "detalle": "cita F1, F2, F3, F4 (fuentes con titulo, fecha y URL)"
+    },
+    {
+      "criterio": "3. Los logs no exponen contenido crudo",
+      "ok": true,
+      "detalle": "7 eventos con un mismo trace_id, sin la pregunta ni textos largos"
+    },
+    {
+      "criterio": "4. El punto de supervision humana funciona",
+      "ok": true,
+      "detalle": "se pauso con interrupt(); con Command(resume=True) activo y sin aprobar rechazo"
+    }
+  ]
+}

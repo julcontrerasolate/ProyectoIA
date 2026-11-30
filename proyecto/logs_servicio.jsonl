@@ -1,0 +1,42 @@
+{"evento": "consulta_recibida", "trace_id": "trace-40c792f8", "pregunta_len": 64}
+{"evento": "indice_reutilizado", "trace_id": "trace-40c792f8"}
+{"evento": "prompt_version", "trace_id": "trace-40c792f8", "version": "v2", "huella": "2cc18226334b"}
+{"evento": "datos_api_obtenidos", "trace_id": "trace-40c792f8", "dias": 7, "latencia_ms": 1544.2}
+{"evento": "documentos_recuperados", "trace_id": "trace-40c792f8", "n": 4, "latencia_ms": 1036.7}
+{"evento": "consumo_llm", "trace_id": "trace-40c792f8", "input_tokens": 1972, "output_tokens": 196, "costo_usd": 0.0010816, "simulado": false, "latencia_ms": 1805.4}
+{"evento": "citas_verificadas", "trace_id": "trace-40c792f8", "validas": 4, "invalidas_eliminadas": 0, "forzada": false}
+{"evento": "consulta_recibida", "trace_id": "trace-1d1bc2e2", "pregunta_len": 64}
+{"evento": "indice_creado", "trace_id": "trace-1d1bc2e2"}
+{"evento": "prompt_version", "trace_id": "trace-1d1bc2e2", "version": "v3", "huella": "4c3807f3d12d"}
+{"evento": "datos_api_obtenidos", "trace_id": "trace-1d1bc2e2", "dias": 7, "latencia_ms": 1.1}
+{"evento": "documentos_recuperados", "trace_id": "trace-1d1bc2e2", "n": 4, "latencia_ms": 8.3}
+{"evento": "consumo_llm", "trace_id": "trace-1d1bc2e2", "input_tokens": 1351, "output_tokens": 15, "costo_usd": null, "simulado": true, "latencia_ms": 0.0}
+{"evento": "citas_verificadas", "trace_id": "trace-1d1bc2e2", "validas": 1, "invalidas_eliminadas": 0, "forzada": false}
+{"evento": "consulta_recibida", "trace_id": "trace-7e8079c4", "pregunta_len": 64}
+{"evento": "indice_reutilizado", "trace_id": "trace-7e8079c4"}
+{"evento": "prompt_version", "trace_id": "trace-7e8079c4", "version": "v3", "huella": "4c3807f3d12d"}
+{"evento": "datos_api_obtenidos", "trace_id": "trace-7e8079c4", "dias": 7, "latencia_ms": 1477.5}
+{"evento": "documentos_recuperados", "trace_id": "trace-7e8079c4", "n": 4, "latencia_ms": 983.6}
+{"evento": "consumo_llm", "trace_id": "trace-7e8079c4", "input_tokens": 2031, "output_tokens": 183, "costo_usd": 0.0010668000000000001, "simulado": false, "latencia_ms": 1721.0}
+{"evento": "citas_verificadas", "trace_id": "trace-7e8079c4", "validas": 3, "invalidas_eliminadas": 0, "forzada": false}
+{"evento": "consulta_recibida", "trace_id": "trace-f9fa4040", "pregunta_len": 64}
+{"evento": "indice_reutilizado", "trace_id": "trace-f9fa4040"}
+{"evento": "prompt_version", "trace_id": "trace-f9fa4040", "version": "v3", "huella": "4c3807f3d12d"}
+{"evento": "datos_api_obtenidos", "trace_id": "trace-f9fa4040", "dias": 7, "latencia_ms": 1453.3}
+{"evento": "documentos_recuperados", "trace_id": "trace-f9fa4040", "n": 4, "latencia_ms": 408.5}
+{"evento": "consumo_llm", "trace_id": "trace-f9fa4040", "input_tokens": 2457, "output_tokens": 161, "costo_usd": 0.0011396, "simulado": false, "latencia_ms": 1699.0}
+{"evento": "citas_verificadas", "trace_id": "trace-f9fa4040", "validas": 1, "invalidas_eliminadas": 0, "forzada": false}
+{"evento": "consulta_recibida", "trace_id": "trace-2a8f732c", "pregunta_len": 46}
+{"evento": "indice_reutilizado", "trace_id": "trace-2a8f732c"}
+{"evento": "prompt_version", "trace_id": "trace-2a8f732c", "version": "v3", "huella": "4c3807f3d12d"}
+{"evento": "datos_api_obtenidos", "trace_id": "trace-2a8f732c", "dias": 7, "latencia_ms": 1460.8}
+{"evento": "documentos_recuperados", "trace_id": "trace-2a8f732c", "n": 4, "latencia_ms": 1000.3}
+{"evento": "consumo_llm", "trace_id": "trace-2a8f732c", "input_tokens": 1927, "output_tokens": 192, "costo_usd": 0.0010581000000000002, "simulado": false, "latencia_ms": 1870.8}
+{"evento": "citas_verificadas", "trace_id": "trace-2a8f732c", "validas": 5, "invalidas_eliminadas": 0, "forzada": false}
+{"evento": "consulta_recibida", "trace_id": "trace-b964e422", "pregunta_len": 64}
+{"evento": "indice_reutilizado", "trace_id": "trace-b964e422"}
+{"evento": "prompt_version", "trace_id": "trace-b964e422", "version": "v3", "huella": "4c3807f3d12d"}
+{"evento": "datos_api_obtenidos", "trace_id": "trace-b964e422", "dias": 7, "latencia_ms": 1503.2}
+{"evento": "documentos_recuperados", "trace_id": "trace-b964e422", "n": 4, "latencia_ms": 983.8}
+{"evento": "consumo_llm", "trace_id": "trace-b964e422", "input_tokens": 2031, "output_tokens": 158, "costo_usd": 0.0010043, "simulado": false, "latencia_ms": 1660.2}
+{"evento": "citas_verificadas", "trace_id": "trace-b964e422", "validas": 2, "invalidas_eliminadas": 0, "forzada": false}
