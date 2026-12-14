@@ -39,6 +39,8 @@ def generar_resumen(res, lugar, clave, generar_fn, modelo):
     """res: resultado de historico.resumen(). generar_fn(modelo, instrucciones, prompt) -> (texto, uso).
     Devuelve {'texto','uso','costo','modelo','cache'}. RuntimeError si Gemini falla."""
     lugar = limpiar_lugar(lugar)
+    if clientes.detectar_inyeccion(lugar):
+        lugar = "este lugar"
     k = (clave, res["hoy"]["fecha"], lugar)
     ahora = time.time()
     with _candado:
@@ -46,7 +48,7 @@ def generar_resumen(res, lugar, clave, generar_fn, modelo):
         if hit and ahora - hit[0] < TTL:
             return dict(hit[1], cache=True)
     datos = historico.texto_resumen(res, lugar)
-    texto, uso = generar_fn(modelo, prompts.PROMPT_RESUMEN, f"Datos:\n{datos}\n\nEscribe el resumen.")
+    texto, uso = generar_fn(modelo, prompts.PROMPT_RESUMEN, f"<datos>\n{datos}\n</datos>\n\nEscribe el resumen.")
     texto = limpiar_texto(texto)
     if not texto:
         raise RuntimeError("El modelo no devolvio texto.")

@@ -96,7 +96,7 @@ const clonar = o => JSON.parse(JSON.stringify(o));
   panel.innerHTML = '<div id="hist"></div>'; rutas = {'/api/historico?': resp({}, 404)}; await E('historial(-33.4, -70.6, "Santiago")'); t(elemento('hist').innerHTML === '', 'respuesta 404: se oculta');
   panel.innerHTML = '<div id="hist"></div>'; rutas = {'/api/historico?': resp({}, 502)}; await E('historial(-33.4, -70.6, "Santiago")'); t(elemento('hist').innerHTML.includes('No se pudo cargar el historial'), 'error 502: mensaje claro');
   panel.innerHTML = '<div id="hist"></div>'; llamadas = [];
-  rutas = {'/api/historico?': resp(API_J.resumen), '/healthz': resp({resumen_ia: true, rag: 'listo'}),
+  rutas = {'/api/historico?': resp(API_J.resumen), '/salud': resp({resumen_ia: true, rag: 'listo'}),
            '/api/resumen?': resp({texto: 'Hoy está más cálido que el promedio. <img src=x onerror=alert(1)>', simulado: false})};
   await E('historial(-33.4, -70.6, "Santiago")'); await sleep(20);
   const cajaIA = elemento('resumen-ia');
@@ -104,26 +104,26 @@ const clonar = o => JSON.parse(JSON.stringify(o));
   t(llamadas.some(([u]) => u.startsWith('/api/resumen?') && u.includes('lugar=Santiago')), 'pide el resumen con IA usando el nombre del lugar');
   t(cajaIA.hijos.length === 2 && cajaIA.hijos[0].textContent.includes('<img src=x onerror=alert(1)>') && cajaIA.hijos[1].textContent.includes('Generado con IA'),
     'resumen con IA: se pone como texto (un HTML inyectado no se interpreta) y lleva la etiqueta "Generado con IA"');
-  panel.innerHTML = '<div id="hist"></div>'; rutas['/healthz'] = resp({resumen_ia: false, rag: 'listo'}); llamadas = [];
+  panel.innerHTML = '<div id="hist"></div>'; rutas['/salud'] = resp({resumen_ia: false, rag: 'listo'}); llamadas = [];
   await E('historial(-33.4, -70.6, "Santiago")'); await sleep(20);
   t(!existe('resumen-ia') && !llamadas.some(([u]) => u.startsWith('/api/resumen?')), 'sin Gemini disponible: la caja se quita y no se pide el resumen');
-  panel.innerHTML = '<div id="hist"></div>'; rutas['/healthz'] = resp({resumen_ia: true}); rutas['/api/resumen?'] = resp({}, 503);
+  panel.innerHTML = '<div id="hist"></div>'; rutas['/salud'] = resp({resumen_ia: true}); rutas['/api/resumen?'] = resp({}, 503);
   await E('historial(-33.4, -70.6, "Santiago")'); await sleep(20);
   t(!existe('resumen-ia') && elemento('hist').innerHTML.includes('Año completo'), 'si el resumen falla (503): se quita la caja y el historial queda');
   panel.innerHTML = '<div id="hist"></div>'; let libera; rutas['/api/historico?'] = () => new Promise(r => { libera = r; });
   const p = E('historial(1, 2, "A")'); E('S.hl = "otro"'); libera(resp(API_J.resumen)); await p;
   t(!elemento('hist').innerHTML.includes('Año completo'), 'respuesta atrasada de un lugar anterior: se descarta');
-  panel.innerHTML = '<div id="hist"></div>'; rutas = {'/api/historico?': resp(API_J.resumen), '/healthz': resp({resumen_ia: false})}; await E('historial(-33.4, -70.6, "S")');
+  panel.innerHTML = '<div id="hist"></div>'; rutas = {'/api/historico?': resp(API_J.resumen), '/salud': resp({resumen_ia: false})}; await E('historial(-33.4, -70.6, "S")');
   rutas['/api/historico/dia?'] = resp(API_J.dia); elemento('hfecha').value = '2016-11-06'; await elemento('hver').onclick();
   t(elemento('hdia').innerHTML.includes('6 de noviembre de 2016') && elemento('hdia').innerHTML.includes('máx.'), 'selector de fecha: muestra el 6 de noviembre de 2016');
   rutas['/api/historico/dia?'] = resp({detail: 'No hay datos para esa fecha.'}, 404); await elemento('hver').onclick();
   t(elemento('hdia').textContent === 'No hay datos para esa fecha.', 'fecha sin datos: muestra el mensaje de la API');
 
   // ---- asistente ----
-  panel.innerHTML = '<div id="hist"></div>'; rutas = {'/healthz': resp({rag: 'listo'})}; await E('asistente("Santiago")');
+  panel.innerHTML = '<div id="hist"></div>'; rutas = {'/salud': resp({rag: 'listo'})}; await E('asistente("Santiago")');
   t(existe('asist') && panel._h.includes('Pregúntale al asistente') && panel._h.includes('¿Hace más calor hoy que hace 10 años?'), 'asistente: caja con mensaje explicativo y preguntas sugeridas');
-  rutas = {'/healthz': resp({rag: 'cargando'})}; panel.innerHTML = ''; await E('asistente("Santiago")'); t(!existe('asist'), 'asistente aún no listo: la caja no aparece');
-  panel.innerHTML = '<div id="hist"></div>'; rutas = {'/healthz': resp({rag: 'listo'})}; await E('asistente("Santiago")');
+  rutas = {'/salud': resp({rag: 'cargando'})}; panel.innerHTML = ''; await E('asistente("Santiago")'); t(!existe('asist'), 'asistente aún no listo: la caja no aparece');
+  panel.innerHTML = '<div id="hist"></div>'; rutas = {'/salud': resp({rag: 'listo'})}; await E('asistente("Santiago")');
   elemento('preg').value = '¿Hace más calor hoy que hace 10 años?'; llamadas = [];
   rutas['/api/preguntar'] = resp({respuesta: 'Sí: hoy está +3,5 °C [DB1] <b>x</b>', fuentes: [
     {id: 'DB1', institucion: 'Open-Meteo', titulo: 'Historial de 10 anos del lugar', fecha: '2016-01-01 a 2026-12-01', url: 'https://open-meteo.com/en/docs/historical-weather-api'},
@@ -140,7 +140,7 @@ const clonar = o => JSON.parse(JSON.stringify(o));
   const mk = n => ({current: {temperature_2m: 24 + n % 3, apparent_temperature: 25, relative_humidity_2m: 40, weather_code: 2, wind_speed_10m: 10},
     daily: {time: ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'], weather_code: [0, 1, 2, 3, 61, 80, 95],
       temperature_2m_min: [14, 14, 14, 14, 14, 14, 14], temperature_2m_max: [28, 28, 28, 28, 28, 28, 28], precipitation_probability_max: [0, 0, 5, 10, 60, 70, null]}});
-  rutas = {'/api/clima?': resp(Array.from({length: 35}, (_, i) => mk(i))), '/api/historico?': resp(API_J.resumen), '/healthz': resp({rag: 'cargando', resumen_ia: false})};
+  rutas = {'/api/clima?': resp(Array.from({length: 35}, (_, i) => mk(i))), '/api/historico?': resp(API_J.resumen), '/salud': resp({rag: 'cargando', resumen_ia: false})};
   llamadas = []; await E('ciudad(6)'); await sleep(30);
   const pm = elemento('panel')._h;
   t(pm.includes('Santiago') && pm.includes('Próximos 7 días') && pm.includes('Cada globo del mapa'), 'ciudad: clima de hoy, 7 días y mensaje explicativo de las comunas');

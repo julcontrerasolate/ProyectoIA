@@ -1,7 +1,7 @@
 {
-  "fecha": "2026-12-08T17:48:29+00:00",
-  "pasaron": 18,
-  "total": 18,
+  "fecha": "2026-12-14T22:27:03+00:00",
+  "pasaron": 19,
+  "total": 19,
   "pruebas": [
     {
       "nombre": "corpus: hay archivos .md",
@@ -40,6 +40,11 @@
     },
     {
       "nombre": "inyeccion de punta a punta: un documento envenenado se descarta y no llega al modelo",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "inyeccion avanzada: normaliza evasiones, revisa metadatos y bloquea preguntas sin gastar API",
       "ok": true,
       "detalle": ""
     },

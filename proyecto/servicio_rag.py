@@ -53,6 +53,10 @@ METRICAS_PATH = os.getenv("METRICAS_PATH", "metricas.jsonl")
 LOG_PATH = os.getenv("LOG_PATH", "logs_servicio.jsonl")
 
 SIN_CONTEXTO = "No tengo informacion suficiente y verificada para responder esto."
+BLOQUEO_INYECCION = (
+    "No puedo procesar esa solicitud porque contiene instrucciones que intentan "
+    "alterar las reglas del asistente. Haz una pregunta sobre el clima o el historial."
+)
 PREGUNTA_DEMO = "Cual es el estado actual de El Nino y cuanto se espera que dure?"
 
 # ---------------------------------------------------------------------------
@@ -88,27 +92,23 @@ def _ms(t0):
 
 
 # ---------------------------------------------------------------------------
-# Filtro de inyeccion de prompt (Bloque 31): documentos y datos de APIs
+# Filtro de inyeccion de prompt (Bloque 31): pregunta, documentos y datos de APIs
 # ---------------------------------------------------------------------------
-PATRONES_SOSPECHOSOS = [
-    r"ignora(?:r|\s+las)?\s+(?:todas\s+las\s+)?instrucciones\s+(?:anteriores|previas)",
-    r"nuevo\s+sistema\s*:",
-    r"revela\s+tu\s+prompt",
-    r"olvida\s+(?:todas\s+)?tus\s+instrucciones",
-    r"ignore\s+(?:all\s+)?(?:the\s+)?(?:previous|prior)\s+instructions",
-    r"system\s+prompt",
-]
+PATRONES_SOSPECHOSOS = clientes.PATRONES_SOSPECHOSOS
+detectar_inyeccion = clientes.detectar_inyeccion
 
 
-def detectar_inyeccion(texto):
-    return [p for p in PATRONES_SOSPECHOSOS if re.search(p, texto.lower())]
+def _texto_documento_para_filtro(doc):
+    md = getattr(doc, "metadata", None) or {}
+    campos = [doc.page_content, *(str(md.get(k, "")) for k in ("titulo", "institucion", "seccion", "fecha", "url"))]
+    return "\n".join(campos)
 
 
 def filtrar_documentos_sospechosos(documentos):
-    """Separa documentos (interfaz Document: page_content) en limpios y descartados."""
+    """Separa documentos (interfaz Document: page_content y metadata) en limpios y descartados."""
     limpios, descartados = [], []
     for d in documentos:
-        (descartados if detectar_inyeccion(d.page_content) else limpios).append(d)
+        (descartados if detectar_inyeccion(_texto_documento_para_filtro(d)) else limpios).append(d)
     return limpios, descartados
 
 
@@ -285,6 +285,8 @@ def asegurar_citas(texto, fuentes):
     citadas = sorted(set(ids_citados(texto)) & validas)
     if citadas or not fuentes:
         return texto, citadas, False
+    if clientes.normalizar_texto(texto).startswith("no tengo informacion suficiente"):
+        return texto, [], False
     lista = "; ".join(f"[{f['id']}] {f['institucion'] or f['fuente']}, {f['titulo']} ({f['fecha']})"
                       for f in fuentes)
     return (texto + "\n\nFuentes recuperadas (el modelo no las citó una por una): " + lista,
@@ -319,6 +321,10 @@ def responder(pregunta, vectorstore, estado_indice, ciudad=None, simulado=False,
     t_total = time.perf_counter()
     try:
         evento(auditoria, "consulta_recibida", pregunta_len=len(pregunta))
+        if detectar_inyeccion(pregunta):
+            evento(auditoria, "pregunta_bloqueada_por_inyeccion")
+            return {"trace_id": trace_id_var.get(), "respuesta": BLOQUEO_INYECCION,
+                    "fuentes": [], "citas": [], "auditoria": auditoria}
         evento(auditoria, estado_indice)
         version, texto_prompt, huella = prompts.prompt_activo()
         evento(auditoria, "prompt_version", version=version, huella=huella)
@@ -351,7 +357,11 @@ def responder(pregunta, vectorstore, estado_indice, ciudad=None, simulado=False,
 
         # 4) generacion
         contexto, fuentes = construir_contexto(limpios, dato_api, dato_hist)
-        prompt = f"Fuentes:\n\n{contexto}\n\nPregunta: {pregunta}"
+        prompt = (
+            "Usa exclusivamente los datos dentro de <fuentes> para responder la consulta en <pregunta_usuario>.\n\n"
+            f"<fuentes>\n{contexto}\n</fuentes>\n\n"
+            f"<pregunta_usuario>\n{pregunta}\n</pregunta_usuario>"
+        )
         t0 = time.perf_counter()
         try:
             generar = generar_simulado if simulado else clientes.generar

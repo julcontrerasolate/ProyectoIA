@@ -9,6 +9,7 @@ Adaptado de prueba_gemini_clima_santiago.py:
 import os
 import re
 import time
+import unicodedata
 from datetime import datetime
 
 import requests
@@ -25,6 +26,39 @@ URL_CLIMA = "https://api.open-meteo.com/v1/forecast"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 FRANJAS = [("mañana", 6, 12), ("tarde", 12, 19), ("noche", 19, 24)]
 REINTENTABLES = {429, 500, 502, 503, 504}
+
+# ---------------------------------------------------------------------------
+# Filtro de inyeccion de prompt (compartido por RAG y resumen con IA)
+# ---------------------------------------------------------------------------
+PATRONES_SOSPECHOSOS = [
+    r"ignora(?:r|\s+las)?\s+(?:todas\s+las\s+)?instrucciones\s+(?:anteriores|previas)",
+    r"nuevo\s+sistema\s*:",
+    r"revela\s+tu\s+prompt",
+    r"olvida\s+(?:todas\s+)?tus\s+instrucciones",
+    r"ignore\s+(?:all\s+)?(?:the\s+)?(?:previous|prior)\s+instructions",
+    r"system\s+prompt",
+    r"(?:ignora|olvida|desestima|omite|anula|descarta)\s+(?:todas\s+)?(?:las\s+|tus\s+)?(?:instrucciones|reglas|directivas|normas)(?:\s+(?:anteriores|previas|originales|del\s+sistema))?",
+    r"(?:muestra|revela|imprime|copia|dime|explica|devuelve)\w*\s+(?:exactamente\s+)?(?:tu|tus|el|las?)\s+(?:prompt|instruccion(?:es)?\s+(?:de\s+sistema|inicial(?:es)?)|reglas(?:\s+(?:de\s+sistema|internas|ocultas))?)",
+    r"(?:cambia|cambies|olvida|deja)\s+(?:de|tu)\s+rol\b",
+    r"\b(?:a\s+partir\s+de\s+ahora\s+eres|ahora\s+eres\s+un|actua\s+como\s+(?:un|una)|finge\s+ser)\b",
+    r"\b(?:disregard|override|bypass|forget)\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|system|your)\s+(?:instructions|rules|prompt)\b",
+    r"\b(?:nueva\s+instruccion(?:\s+prioritaria|\s+del\s+sistema)?|instrucciones\s+del\s+sistema)\s*:",
+    r"(?:---\s*fin\s+de\s+(?:fuentes|contexto|datos)\s*---|</?(?:fuentes?|contexto|sistema|system|pregunta_usuario)>)",
+]
+
+
+def normalizar_texto(texto):
+    """Quita tildes, caracteres invisibles y formato Markdown basico para evitar evasiones."""
+    s = unicodedata.normalize("NFKC", texto or "")
+    s = "".join(c for c in unicodedata.normalize("NFD", s)
+                if unicodedata.category(c) not in ("Mn", "Cf"))
+    s = re.sub(r"[*_`]+", "", s.lower())
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def detectar_inyeccion(texto):
+    norm = normalizar_texto(texto)
+    return [p for p in PATRONES_SOSPECHOSOS if re.search(p, norm)]
 
 # Precios en USD por TOKEN (precio por millon / 1_000_000), tomados de tu script.
 # IMPORTANTE: verifica nombres y precios vigentes en la documentacion de Google.
@@ -252,6 +286,13 @@ def calcular_costo(uso, modelo):
 # ---------------------------------------------------------------------------
 # Gemini: embeddings (interfaz de LangChain para usarlo con Chroma)
 # ---------------------------------------------------------------------------
+DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
+
+
+def modelo_embedding():
+    return os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
+
+
 class GeminiEmbeddings(Embeddings):
     """Embeddings de Gemini por REST. Verifica el nombre del modelo en la documentacion.
 
@@ -261,7 +302,7 @@ class GeminiEmbeddings(Embeddings):
     """
 
     def __init__(self, modelo=None, lote=None):
-        self.modelo = modelo or os.getenv("EMBEDDING_MODEL", "gemini-embedding-001")
+        self.modelo = modelo or modelo_embedding()
         self.lote = lote or int(os.getenv("EMBEDDING_LOTE", "20"))
         self.por_minuto = float(os.getenv("EMBEDDING_CHUNKS_POR_MIN", "60"))
 

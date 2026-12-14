@@ -1,7 +1,7 @@
 """API del visor climatico (FastAPI).
 
   GET  /                 -> la pagina del mapa (frontend/: index.html, estilos.css y js/)
-  GET  /healthz          -> estado del servicio y del asistente RAG
+  GET  /salud            -> estado del servicio y del asistente RAG
   GET  /api/clima        -> clima de uno o varios puntos (con cache)
   GET  /api/historico    -> comparacion con los ultimos 10 anos (base SQLite que se llena sola)
   GET  /api/historico/dia-> un dia cualquiera de ese historial
@@ -96,6 +96,8 @@ def _ia_disponible():
 def salud():
     version, _, huella = rag.prompts.prompt_activo()      # que version del prompt del asistente esta activa
     return {"estado": "ok", "rag": ESTADO["rag"], "simulado": SIMULADO, "resumen_ia": _ia_disponible(),
+            "modelo_chat": "simulado" if SIMULADO else rag.MODELO,
+            "modelo_embedding": "simulado:fake-768" if SIMULADO else clientes.modelo_embedding(),
             "prompt": {"version": version, "huella": huella}}
 
 

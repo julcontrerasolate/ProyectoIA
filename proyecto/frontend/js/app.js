@@ -308,7 +308,7 @@ async function verDia(lat, lon) {
 // Si la API no tiene Gemini disponible, la caja simplemente se quita.
 async function resumenIA(lat, lon, nombre, id) {
   if (!$("resumen-ia")) return;
-  const h = await fetch("/healthz").then(r => r.json()).catch(() => null);
+  const h = await fetch("/salud").then(r => r.json()).catch(() => null);
   if (S.hl !== id || !$("resumen-ia")) return;
   if (!h || !h.resumen_ia) { $("resumen-ia").remove(); return; }
   $("resumen-ia").innerHTML = `<p class="sub">Preparando un resumen en palabras simples…</p>`;
@@ -331,7 +331,7 @@ async function resumenIA(lat, lon, nombre, id) {
 // Caja para preguntar con palabras propias. Solo aparece si la API tiene el asistente listo.
 async function asistente(lugar) {
   S.lugar = lugar;
-  const j = await fetch("/healthz").then(r => r.json()).catch(() => null);
+  const j = await fetch("/salud").then(r => r.json()).catch(() => null);
   if (!j || j.rag !== "listo" || S.lugar !== lugar) return;
   const previo = $("asist"); if (previo) previo.remove();
   $("panel").insertAdjacentHTML("beforeend", `<div id="asist"><h3>Pregúntale al asistente</h3>${ayuda(TEXTOS.asistente)}

@@ -124,7 +124,6 @@ py pruebas_historico.py                      # 2a. historial de 10 años (11/11)
 py pruebas_api.py                            # 2b. lógica de la API (con FastAPI y httpx: 10/10)
 py verificar_criterios_gate2.py              # 2c. los 4 criterios no compensables
 py servicio_rag.py --solo-indexar            # 3. crea o actualiza el índice
-py servicio_rag.py "¿Qué probabilidad hay de que El Niño persista hasta febrero de 2027?"
 py servicio_rag.py "¿Cuánto se ha calentado la superficie del planeta según el IPCC?"
 py servicio_rag.py "¿Cómo estará el clima en Santiago esta semana?" --ciudad Santiago
 py servicio_rag.py                           # demo completa: consulta + supervisión humana

@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-11-30T20:24:11+00:00",
+  "fecha": "2026-12-14T21:53:49+00:00",
   "modo_real": true,
   "cumple": true,
   "criterios": [
@@ -11,12 +11,12 @@
     {
       "criterio": "2. Cada respuesta cita su fuente",
       "ok": true,
-      "detalle": "cita F1, F2, F3, F4 (fuentes con titulo, fecha y URL)"
+      "detalle": "cita F1, F4 (fuentes con titulo, fecha y URL)"
     },
     {
       "criterio": "3. Los logs no exponen contenido crudo",
       "ok": true,
-      "detalle": "7 eventos con un mismo trace_id, sin la pregunta ni textos largos"
+      "detalle": "8 eventos con un mismo trace_id, sin la pregunta ni textos largos"
     },
     {
       "criterio": "4. El punto de supervision humana funciona",
