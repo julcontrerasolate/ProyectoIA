@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  Visor climático — ESTRUCTURA de la página.
+  Aquí solo está el esqueleto (cabecera, mapa y panel). Cada cosa vive en su archivo:
+    estilos.css      → cómo se ve (colores, tamaños, tema claro/oscuro)
+    js/datos.js      → ciudades de Chile y las comunas de Santiago
+    js/textos.js     → todos los mensajes explicativos que ve la persona
+    js/app.js        → lo que hace la página (mapa, clima, historial, asistente)
+    js/tema-inicial.js → aplica el tema guardado antes de dibujar (evita un parpadeo)
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visor climático</title>
+  <script src="js/tema-inicial.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- Cabecera: título, ubicación actual (Mundo › Chile › Santiago) y selector de tema -->
+  <header>
+    <h1>🌎 Visor climático</h1>
+    <nav id="migas" aria-label="Ubicación"></nav>
+    <label class="tema">Tema
+      <select id="tema">
+        <option value="auto">Automático</option>
+        <option value="light">Claro</option>
+        <option value="dark">Oscuro</option>
+      </select>
+    </label>
+  </header>
+
+  <main>
+    <!-- Mapa: se dibuja con la librería Leaflet -->
+    <div id="mapa" aria-label="Mapa del mundo"></div>
+    <!-- Panel: aquí aparece el clima, el historial y el asistente del lugar elegido -->
+    <aside id="panel" aria-live="polite"></aside>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -24,3 +24,6 @@ credenciales.json
 
 proyecto/fuentes/
 proyecto/indice_gate2/
+proyecto/indice_gate2_simulado/
+proyecto/logs_servicio.jsonl
+proyecto/historico.sqlite3*

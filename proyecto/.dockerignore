@@ -1,0 +1,13 @@
+__pycache__
+*.pyc
+.env
+fuentes
+indice_gate2
+indice_gate2_simulado
+prompts
+eval
+*.jsonl
+*.json
+*.md
+requirements.txt
+*.sqlite3

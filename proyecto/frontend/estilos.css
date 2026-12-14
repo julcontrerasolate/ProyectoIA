@@ -1,0 +1,119 @@
+/* ============================================================
+   Visor climático — APARIENCIA
+   1. Colores (tema claro, oscuro y automático)
+   2. Estructura de la página
+   3. Panel: tarjetas de clima, tablas y listas
+   4. Historial: frases, gráfico y tendencia
+   5. Asistente
+   6. Piezas del mapa (Leaflet)
+   ============================================================ */
+
+/* ---------- 1. Colores ----------
+   Todo el diseño usa estas variables: para cambiar un color, se cambia aquí.
+   "Automático" sigue la configuración del sistema; "Claro" y "Oscuro" la reemplazan. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;      /* fondo suave detrás de las tarjetas */
+  --fg: #1c2330;      /* texto principal */
+  --card: #ffffff;    /* fondo del panel y la cabecera */
+  --mut: #667085;     /* texto secundario */
+  --ac: #2563eb;      /* color de acento (enlaces, barras, botones) */
+  --onac: #ffffff;    /* texto sobre el color de acento */
+  --bd: #e4e7ec;      /* bordes */
+  --mar: #aad3df;     /* color del mar mientras carga el mapa */
+  --mapfx: none;      /* filtro que oscurece el mapa en tema oscuro */
+  --sube: #dc2626;    /* más cálido */
+  --baja: #2563eb;    /* más fresco */
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121722; --fg: #e8ecf3; --card: #1b2230; --mut: #9aa4b5; --ac: #6ea0ff; --onac: #0b1220;
+  --bd: #2a3344; --mar: #1b2a3a; --sube: #f87171; --baja: #60a5fa;
+  --mapfx: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121722; --fg: #e8ecf3; --card: #1b2230; --mut: #9aa4b5; --ac: #6ea0ff; --onac: #0b1220;
+    --bd: #2a3344; --mar: #1b2a3a; --sube: #f87171; --baja: #60a5fa;
+    --mapfx: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
+  }
+}
+
+/* ---------- 2. Estructura de la página ---------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr;
+  font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg);
+}
+header {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 10px 16px;
+  background: var(--card); border-bottom: 1px solid var(--bd);
+}
+h1 { margin: 0; font-size: 18px; }
+nav button { background: none; border: 0; color: var(--ac); cursor: pointer; font: inherit; padding: 0; }
+nav span { color: var(--mut); margin: 0 6px; }
+.tema { margin-left: auto; display: flex; gap: 6px; align-items: center; color: var(--mut); font-size: 13px; }
+main { display: grid; grid-template-columns: 1fr 400px; min-height: 0; }   /* mapa a la izquierda, panel a la derecha */
+#mapa { height: 100%; background: var(--mar); }
+#panel { overflow: auto; padding: 16px; background: var(--card); border-left: 1px solid var(--bd); }
+@media (max-width: 800px) {                                                   /* en el celular: mapa arriba, panel abajo */
+  main { grid-template-columns: 1fr; grid-template-rows: 52vh 1fr; }
+  #panel { border-left: 0; border-top: 1px solid var(--bd); }
+}
+
+/* ---------- 3. Panel: clima, tablas y listas ---------- */
+h2 { margin: 0 0 2px; font-size: 20px; }
+h3 { margin: 18px 0 6px; font-size: 14px; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; }
+h4 { margin: 14px 0 4px; font-size: 14px; }
+.sub { color: var(--mut); margin: 0 0 12px; }
+.chico { font-size: 12px; }
+.ayuda { margin: 4px 0 10px; padding: 8px 10px; border-left: 3px solid var(--ac); background: var(--bg);
+         color: var(--mut); font-size: 13px; border-radius: 0 6px 6px 0; }   /* mensajes que explican cada parte */
+.hoy { display: flex; align-items: center; gap: 12px; margin: 8px 0 12px; }
+.hoy .t { font-size: 44px; font-weight: 700; line-height: 1; }
+.hoy .i { font-size: 40px; }
+.datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.datos div { background: var(--bg); border-radius: 8px; padding: 8px; font-size: 13px; color: var(--mut); }
+.datos b { display: block; color: var(--fg); font-size: 15px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { padding: 6px 4px; border-bottom: 1px solid var(--bd); text-align: left; }
+th { color: var(--mut); font-weight: 500; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.fila { display: flex; width: 100%; justify-content: space-between; gap: 8px; background: none; border: 0;
+        border-bottom: 1px solid var(--bd); padding: 7px 4px; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.fila:hover, .fila.on { background: var(--bg); }
+.fila small { color: var(--mut); }
+.btn { background: var(--ac); color: var(--onac); border: 0; border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; margin: 0 0 10px; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.aviso { background: var(--bg); border-radius: 8px; padding: 12px; color: var(--mut); }
+.pasos { padding-left: 20px; } .pasos li { margin: 6px 0; }
+dl { margin: 6px 0; } dt { font-weight: 600; margin-top: 8px; } dd { margin: 2px 0 0; color: var(--mut); font-size: 13px; }
+details { margin-top: 10px; } summary { cursor: pointer; color: var(--ac); }
+select, input[type=date], textarea {
+  background: var(--bg); color: var(--fg); border: 1px solid var(--bd); border-radius: 6px; padding: 5px 6px; font: inherit; }
+textarea { width: 100%; border-radius: 8px; padding: 8px; resize: vertical; margin-bottom: 8px; }
+.fila-in { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; } .fila-in .btn { margin: 0; }
+
+/* ---------- 4. Historial: frases, gráfico y tendencia ---------- */
+.sube { color: var(--sube); } .baja { color: var(--baja); }
+.hist ul { padding-left: 18px; margin: 6px 0; } .hist li { margin: 7px 0; }
+.resumen-ia { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.resumen-ia p { margin: 0 0 6px; }
+.etiqueta-ia { font-size: 11px; color: var(--mut); }
+.tendencia { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+
+/* ---------- 5. Asistente ---------- */
+.sugeridas { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.sugeridas button { background: var(--bg); color: var(--fg); border: 1px solid var(--bd); border-radius: 14px;
+                    padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.sugeridas button:hover { border-color: var(--ac); }
+
+/* ---------- 6. Piezas del mapa (Leaflet) ---------- */
+.t-pin b { display: block; text-align: center; color: #fff; border-radius: 10px; font: 600 12px system-ui;
+           padding: 2px 0; box-shadow: 0 1px 3px #0007; }                      /* globo con la temperatura de cada comuna */
+.leaflet-tile-pane { filter: var(--mapfx); }                                   /* oscurece el mapa en tema oscuro */
+.leaflet-tooltip { background: var(--card); color: var(--fg); border-color: var(--bd); }
+.leaflet-bar a { background: var(--card); color: var(--fg); border-color: var(--bd); }
+.leaflet-control-attribution { background: var(--card) !important; color: var(--mut) !important; }
+.leaflet-control-attribution a { color: var(--ac) !important; }

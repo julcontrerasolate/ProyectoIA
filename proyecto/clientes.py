@@ -96,6 +96,9 @@ def _con_reintentos(metodo, url, max_intentos=3, **kwargs):
     raise RuntimeError(ultimo)
 
 
+con_reintentos = _con_reintentos  # nombre publico, usado por api_utils.py
+
+
 # ---------------------------------------------------------------------------
 # Clima (Open-Meteo)
 # ---------------------------------------------------------------------------

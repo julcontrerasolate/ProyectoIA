@@ -18,7 +18,6 @@ IMPORTANTE: con --simulado los embeddings son falsos y las metricas no significa
 
 Uso:  python evaluar_recuperacion.py [--k 4] [--simulado]
 """
-
 import argparse
 import json
 import os
@@ -36,20 +35,15 @@ def es_relevante(doc, esperado):
 def evaluar_pregunta(recuperados, esperado):
     rel = [d for d in recuperados if es_relevante(d, esperado)]
     fuentes_ok = {d.metadata["fuente"] for d in rel}
-    rr = next(
-        (1 / i for i, d in enumerate(recuperados, 1) if es_relevante(d, esperado)), 0.0
-    )
+    rr = next((1 / i for i, d in enumerate(recuperados, 1) if es_relevante(d, esperado)), 0.0)
     return {
         "id": esperado["id"],
         "k_recuperados": len(recuperados),
         "relevantes": len(rel),
         "precision": len(rel) / len(recuperados) if recuperados else 0.0,
-        "exhaustividad_fuentes": len(fuentes_ok & set(esperado["fuentes"]))
-        / len(esperado["fuentes"]),
+        "exhaustividad_fuentes": len(fuentes_ok & set(esperado["fuentes"])) / len(esperado["fuentes"]),
         "acierto": 1.0 if rel else 0.0,
-        "acierto_1": (
-            1.0 if recuperados and es_relevante(recuperados[0], esperado) else 0.0
-        ),
+        "acierto_1": 1.0 if recuperados and es_relevante(recuperados[0], esperado) else 0.0,
         "mrr": rr,
     }
 
@@ -65,9 +59,7 @@ def main():
     ap.add_argument("--preguntas", default="eval/preguntas.json")
     args = ap.parse_args()
     if args.simulado:
-        print(
-            "*** MODO SIMULADO: las metricas NO son validas, solo prueban que el script corre. ***"
-        )
+        print("*** MODO SIMULADO: las metricas NO son validas, solo prueban que el script corre. ***")
 
     vs, estado, _ = s.cargar_indice(args.simulado)
     with open(args.preguntas, encoding="utf-8") as f:
@@ -79,36 +71,25 @@ def main():
         filas.append(evaluar_pregunta(retriever.invoke(p["pregunta"]), p))
 
     print(f"\nindice: {estado} | k={args.k} | preguntas={len(filas)}")
-    print(
-        f"{'id':<6}{'relevantes':<12}{'precision':<12}{'exhaust. fuentes':<18}{'acierto':<9}{'acierto@1':<11}{'MRR'}"
-    )
+    print(f"{'id':<6}{'relevantes':<12}{'precision':<12}{'exhaust. fuentes':<18}{'acierto':<9}{'acierto@1':<11}{'MRR'}")
     for r in filas:
-        print(
-            f"{r['id']:<6}{r['relevantes']}/{r['k_recuperados']:<10}{r['precision']:<12.2f}"
-            f"{r['exhaustividad_fuentes']:<18.2f}{r['acierto']:<9.0f}{r['acierto_1']:<11.0f}{r['mrr']:.2f}"
-        )
-    resumen = {
-        "k": args.k,
-        "simulado": args.simulado,
-        "precision_media": promedio(filas, "precision"),
-        "exhaustividad_fuentes_media": promedio(filas, "exhaustividad_fuentes"),
-        "acierto_medio": promedio(filas, "acierto"),
-        "acierto_1_medio": promedio(filas, "acierto_1"),
-        "mrr_medio": promedio(filas, "mrr"),
-    }
+        print(f"{r['id']:<6}{r['relevantes']}/{r['k_recuperados']:<10}{r['precision']:<12.2f}"
+              f"{r['exhaustividad_fuentes']:<18.2f}{r['acierto']:<9.0f}{r['acierto_1']:<11.0f}{r['mrr']:.2f}")
+    resumen = {"k": args.k, "simulado": args.simulado,
+               "precision_media": promedio(filas, "precision"),
+               "exhaustividad_fuentes_media": promedio(filas, "exhaustividad_fuentes"),
+               "acierto_medio": promedio(filas, "acierto"),
+               "acierto_1_medio": promedio(filas, "acierto_1"),
+               "mrr_medio": promedio(filas, "mrr")}
     print(f"\nPrecision@{args.k} media:          {resumen['precision_media']:.2f}")
-    print(
-        f"Exhaustividad de fuentes media: {resumen['exhaustividad_fuentes_media']:.2f}"
-    )
+    print(f"Exhaustividad de fuentes media: {resumen['exhaustividad_fuentes_media']:.2f}")
     print(f"Acierto@{args.k} medio:            {resumen['acierto_medio']:.2f}")
     print(f"Acierto@1 medio:            {resumen['acierto_1_medio']:.2f}")
     print(f"MRR medio:                  {resumen['mrr_medio']:.2f}")
 
     os.makedirs("eval", exist_ok=True)
     with open("eval/resultados.json", "w", encoding="utf-8") as f:
-        json.dump(
-            {"resumen": resumen, "preguntas": filas}, f, ensure_ascii=False, indent=2
-        )
+        json.dump({"resumen": resumen, "preguntas": filas}, f, ensure_ascii=False, indent=2)
     print("Resultados guardados en eval/resultados.json")
 
 

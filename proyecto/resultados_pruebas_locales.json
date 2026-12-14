@@ -1,7 +1,7 @@
 {
-  "fecha": "2026-11-30T20:23:07+00:00",
-  "pasaron": 16,
-  "total": 16,
+  "fecha": "2026-12-08T17:48:29+00:00",
+  "pasaron": 18,
+  "total": 18,
   "pruebas": [
     {
       "nombre": "corpus: hay archivos .md",
@@ -60,6 +60,16 @@
     },
     {
       "nombre": "el indice simulado usa otra carpeta que el real (no lo pisa)",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "historico en el asistente: la etapa registra, tolera fallos y el contexto lleva [DB1]",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "pregunta con fecha de punta a punta: los datos historicos llegan al modelo y la respuesta cita [DB1]",
       "ok": true,
       "detalle": ""
     },

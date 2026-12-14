@@ -84,12 +84,12 @@ Los comandos son para Windows (PowerShell o CMD). En macOS o Linux usa `python3`
 
 Los documentos son de terceros con derechos de autor, así que **no se suben al repositorio**: la carpeta `proyecto/fuentes/` está en `.gitignore`. Hay que descargarlos y guardarlos como `.md` en `proyecto/fuentes/`. El código busca la carpeta `fuentes/` y, si no existe, `corpus/`; con otro nombre, define `CORPUS_DIR` en `.env`.
 
-| Archivo en `proyecto/fuentes/`              | Origen                                                                                         |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ipcc_ar6_wg1_rrp_2021.md`                  | IPCC, _Cambio climático 2021: Bases físicas. Resumen para responsables de políticas_ (ipcc.ch) |
-| `omm_el_nino_la_nina_tema_2026-09-04.md`    | OMM, página "El Niño / La Niña" (wmo.int/es/temas/el-nino-la-nina), descargada el 2026-11-28   |
-| `omm_el_nino_muy_fuerte_2026-09-03.md`      | OMM, noticia del 3 de septiembre de 2026                                                       |
-| `omm_intensificacion_el_nino_2026-07-31.md` | OMM, comunicado del 31 de julio de 2026                                                        |
+| Archivo en `proyecto/fuentes/` | Origen |
+|---|---|
+| `ipcc_ar6_wg1_rrp_2021.md` | IPCC, *Cambio climático 2021: Bases físicas. Resumen para responsables de políticas* (ipcc.ch) |
+| `omm_el_nino_la_nina_tema_2026-09-04.md` | OMM, página "El Niño / La Niña" (wmo.int/es/temas/el-nino-la-nina), descargada el 2026-11-28 |
+| `omm_el_nino_muy_fuerte_2026-09-03.md` | OMM, noticia del 3 de septiembre de 2026 |
+| `omm_intensificacion_el_nino_2026-07-31.md` | OMM, comunicado del 31 de julio de 2026 |
 
 Cada `.md` empieza con una cabecera de metadatos que el servicio usa para citar. Cualquier documento con este formato sirve, y el contenido va en texto normal debajo:
 
@@ -119,9 +119,12 @@ Gate 2, **desde dentro de `proyecto/`** (los archivos que se generan quedan ahí
 ```
 cd proyecto
 py verificar_entorno.py                      # 1. el entorno está listo
-py pruebas_locales.py                        # 2. lógica sin red (debe dar 15/15)
-py verificar_criterios_gate2.py --real         # 2b. los 4 criterios no compensables
+py pruebas_locales.py                        # 2. lógica sin red (debe dar 18/18)
+py pruebas_historico.py                      # 2a. historial de 10 años (11/11)
+py pruebas_api.py                            # 2b. lógica de la API (con FastAPI y httpx: 10/10)
+py verificar_criterios_gate2.py              # 2c. los 4 criterios no compensables
 py servicio_rag.py --solo-indexar            # 3. crea o actualiza el índice
+py servicio_rag.py "¿Qué probabilidad hay de que El Niño persista hasta febrero de 2027?"
 py servicio_rag.py "¿Cuánto se ha calentado la superficie del planeta según el IPCC?"
 py servicio_rag.py "¿Cómo estará el clima en Santiago esta semana?" --ciudad Santiago
 py servicio_rag.py                           # demo completa: consulta + supervisión humana
@@ -148,11 +151,41 @@ ProyectoIA/
 │   ├── prompts.py       Registro de versiones del prompt
 │   ├── evaluar_recuperacion.py + eval/preguntas.json
 │   ├── pruebas_locales.py, verificar_criterios_gate2.py, verificar_entorno.py
+│   ├── api.py, api_utils.py, pruebas_api.py   API FastAPI (sirve el mapa, el clima, el historial y el asistente)
+│   ├── historico.py, pruebas_historico.py     Historial de 10 años (SQLite + ERA5)
+│   ├── frontend/        Mapa interactivo (index.html)
+│   ├── Dockerfile       Imagen de la app (se construye con docker-compose.yml de la raíz)
 │   └── riesgos.md       Matriz de riesgos y puntos de supervisión
+├── docker-compose.yml  Levanta la app: docker compose up --build
 ├── .env.example     Plantilla de variables de entorno (sin valores reales)
 ├── .gitignore       Excluye .env, el entorno virtual, el corpus y el índice
 └── requirements.txt
 ```
+
+## API (FastAPI)
+
+`api.py` expone el servicio por HTTP y sirve el mapa del frontend. Desde `proyecto/`: `uvicorn api:app --reload --port 8000` y abre <http://localhost:8000>. Con Docker, desde la raíz: `docker compose up --build`.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /` | La página del mapa |
+| `GET /healthz` | Estado del servicio y del asistente (`cargando`, `listo` o `error`) |
+| `GET /api/clima?lat=..&lon=..` | Clima de uno o varios puntos (hasta 40), con caché de 10 minutos |
+| `POST /api/preguntar` | Pregunta al asistente RAG; responde con el texto, las fuentes y las citas |
+| `GET /api/historico?lat=..&lon=..` | Comparación del lugar con los últimos 10 años (hoy vs el mismo día de años anteriores, últimos 30 días, serie anual y tendencia) |
+| `GET /api/historico/dia?lat=..&lon=..&fecha=AAAA-MM-DD` | Un día cualquiera de esos 10 años, comparado con esa fecha en los demás años |
+
+El asistente tiene un tope de 10 preguntas por minuto por cliente (`PREGUNTAS_POR_MINUTO` en `.env`) para proteger la cuota de Gemini. Las pruebas están en `pruebas_api.py`.
+
+## Historial climático (últimos 10 años)
+
+Al elegir un lugar, el panel muestra solo, sin preguntar nada, cómo está el clima frente a años anteriores ("hoy +3,5 °C más cálido que el mismo día de 2025"), un gráfico de la máxima en esa fecha en los últimos 10 años y, en "Ver historial completo", un selector de fecha y la serie año por año con su tendencia.
+
+- **Fuente:** reanálisis ERA5 de la [API histórica de Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api), con celdas de unos 25 km. **No es una estación meteorológica.** Comunas vecinas comparten celda, y las que cruzan el límite entre celdas pueden mostrar valores distintos.
+- **Base de datos:** SQLite (`historico.sqlite3`, o `HISTORICO_DB` en `.env`). La primera vez que se elige una zona se descargan 10 años (tarda unos segundos); después solo se actualiza una vez al día, volviendo a pedir la última semana para corregir valores provisionales. Es idempotente: no duplica filas. En Docker vive en el volumen `datos`.
+- **Retraso:** ERA5 publica con unos 5 días de retraso, así que el historial llega hasta hace unos 6 días.
+- **Ojo con lo que se compara:** el valor de "hoy" es **pronóstico** y el historial es **reanálisis**. Pueden diferir por el método, no solo por el clima. Una diferencia de un día es ruido; por eso también se compara contra el promedio de ±3 días de cada año y contra los últimos 30 días. Con 10 años, la tendencia indica una dirección pero no es concluyente.
+- **El asistente:** si la pregunta menciona una fecha ("el 6 de noviembre de 2016", "hace 10 años", "el año pasado", "noviembre de 2020"), recibe además los datos históricos del lugar como fuente `[DB1]` y los cita.
 
 ## Qué se registra
 
@@ -176,12 +209,12 @@ Una versión nueva del prompt no se activa sola. El grafo se pausa con `interrup
 - **Exhaustividad de fuentes:** fuentes esperadas que aparecen entre los fragmentos relevantes.
 - **Acierto@k:** 1 si al menos un fragmento recuperado es relevante.
 
-| Métrica (k = 4, 12 preguntas)  | Resultado                                                                   |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| Precisión@4 media              | 0,35                                                                        |
-| Exhaustividad de fuentes media | 1,00                                                                        |
-| Acierto@4 medio                | 1,00                                                                        |
-| Acierto@1 medio y MRR medio    | _vuelve a correr `py evaluar_recuperacion.py` (métricas agregadas después)_ |
+| Métrica (k = 4, 12 preguntas) | Resultado |
+|---|---|
+| Precisión@4 media | 0,35 |
+| Exhaustividad de fuentes media | 1,00 |
+| Acierto@4 medio | 1,00 |
+| Acierto@1 medio y MRR medio | _vuelve a correr `py evaluar_recuperacion.py` (métricas agregadas después)_ |
 
 **Cómo leerlas.** En las 12 preguntas, el sistema recuperó al menos un fragmento relevante (acierto 1,00) y siempre encontró cada fuente esperada (exhaustividad 1,00). La precisión de 0,35 parece baja, pero tiene un techo bajo: cada pregunta tiene normalmente un solo fragmento con la respuesta, y con k = 4 la precisión máxima posible en ese caso es 0,25. Por eso se lee junto con el acierto y el MRR (posición del primer fragmento correcto).
 
@@ -189,10 +222,10 @@ Una versión nueva del prompt no se activa sola. El grafo se pausa con `interrup
 
 Corridas reales del 2026-11-30 con `gemini-3.5-flash-lite` (datos de `metricas.jsonl` y de los logs):
 
-| Consulta                                         | Tokens entrada / salida | Costo (USD) | API clima | Recuperación | Generación |
-| ------------------------------------------------ | ----------------------- | ----------- | --------- | ------------ | ---------- |
-| "¿Cómo estará el clima en Santiago esta semana?" | 1.868 / 135             | 0,0008979   | 1,53 s    | 1,00 s       | 1,70 s     |
-| Demo: estado actual de El Niño                   | 1.972 / 165             | 0,0010041   | 1,75 s    | 0,99 s       | 1,23 s     |
+| Consulta | Tokens entrada / salida | Costo (USD) | API clima | Recuperación | Generación |
+|---|---|---|---|---|---|
+| "¿Cómo estará el clima en Santiago esta semana?" | 1.868 / 135 | 0,0008979 | 1,53 s | 1,00 s | 1,70 s |
+| Demo: estado actual de El Niño | 1.972 / 165 | 0,0010041 | 1,75 s | 0,99 s | 1,23 s |
 
 Una consulta cuesta del orden de una milésima de dólar. Los precios están en `proyecto/clientes.py` (o en `.env`) y hay que verificarlos en la documentación de Google. Las corridas con `--simulado` también se registran en `metricas.jsonl`, con `"simulado": true`, y no cuentan como medición real.
 
@@ -225,6 +258,7 @@ Una consulta cuesta del orden de una milésima de dólar. Los precios están en 
 - Los nombres de modelos y los precios salen de las pruebas del Gate 1: verifícalos en la [documentación de Google](https://ai.google.dev/gemini-api/docs/models).
 - Las proyecciones del IPCC son globales; para Chile el corpus aún no incluye un documento regional (por ejemplo, del CR2).
 - Las preguntas en otro idioma pueden recuperar peor.
+- El historial cubre 10 años y se descarga por celda de ~25 km; aún no incluye el índice de El Niño/La Niña por mes ni la calidad del aire.
 
 ## Problemas frecuentes
 

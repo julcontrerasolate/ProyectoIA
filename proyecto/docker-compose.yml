@@ -1,0 +1,21 @@
+# Visor climático. Este archivo va DENTRO de proyecto/, junto al Dockerfile.
+# Uso (desde proyecto/):  docker compose up --build   ->  http://localhost:8000
+services:
+  app:
+    build: .                            # el Dockerfile está en esta misma carpeta
+    image: proyectoia-app
+    container_name: proyectoia-app
+    ports:
+      - "8000:8000"
+    env_file: ../.env                   # el .env vive en la raíz de ProyectoIA (una carpeta arriba)
+    environment:
+      MODO_SIMULADO: ${MODO_SIMULADO:-0}   # 1 = asistente simulado, sin gastar la API
+    volumes:
+      - ./fuentes:/app/fuentes:ro       # documentos del corpus (no se copian a la imagen)
+      - datos:/data                     # índice, logs, métricas y versiones del prompt
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  datos:
