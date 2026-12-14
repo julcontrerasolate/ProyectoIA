@@ -92,8 +92,8 @@ def _ia_disponible():
     return SIMULADO or bool(os.getenv("GEMINI_API_KEY") or os.getenv("API_KEY"))
 
 
-@app.get("/healthz")
-def healthz():
+@app.get("/salud")
+def salud():
     version, _, huella = rag.prompts.prompt_activo()      # que version del prompt del asistente esta activa
     return {"estado": "ok", "rag": ESTADO["rag"], "simulado": SIMULADO, "resumen_ia": _ia_disponible(),
             "prompt": {"version": version, "huella": huella}}
